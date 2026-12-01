@@ -31,10 +31,12 @@ jobs:
           elif [ -f "index.html" ]; then
             cp index.html www/index.html
           else
-            FOUND_HTML=$(find . -maxdepth 3 -not -path '*/.*' -not -path './node_modules*' -not -path './android*' -not -path './www*' -name "*.html" | head -n 1)
+            FOUND_HTML=$(find . -maxdepth 4 -not -path '*/.*' -not -path './node_modules*' -not -path './android*' -not -path './www*' -name "*.html" | head -n 1)
             if [ -n "$FOUND_HTML" ]; then
               echo "Using HTML file: $FOUND_HTML"
-              cp "$FOUND_HTML" www/index.html
+              if [ "$FOUND_HTML" != "./www/index.html" ] && [ "$FOUND_HTML" != "www/index.html" ]; then
+                cp "$FOUND_HTML" www/index.html
+              fi
             else
               echo "Error: No HTML file found in repository"
               ls -la
