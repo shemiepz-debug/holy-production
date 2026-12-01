@@ -31,7 +31,7 @@ jobs:
           elif [ -f "index.html" ]; then
             cp index.html www/index.html
           else
-            FOUND_HTML=$(find . -maxdepth 3 -not -path '*/.*' -not -path './node_modules*' -name "*.html" | head -n 1)
+            FOUND_HTML=$(find . -maxdepth 3 -not -path '*/.*' -not -path './node_modules*' -not -path './android*' -not -path './www*' -name "*.html" | head -n 1)
             if [ -n "$FOUND_HTML" ]; then
               echo "Using HTML file: $FOUND_HTML"
               cp "$FOUND_HTML" www/index.html
@@ -42,14 +42,33 @@ jobs:
             fi
           fi
 
-      - name: Install Capacitor and build Android APK
+      - name: Create package.json and Capacitor config
         run: |
-          npm init -y
+          cat << 'EOF' > package.json
+          {
+            "name": "staff-production-tracker",
+            "version": "1.0.0",
+            "private": true
+          }
+          EOF
+
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.branchops.production",
+            "appName": "Staff Production Tracker",
+            "webDir": "www"
+          }
+          EOF
+
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "Staff Production Tracker" "com.branchops.production" --web-dir www
           npx cap add android
           npx cap copy android
-          cd android && ./gradlew assembleDebug
+
+      - name: Build debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v5
